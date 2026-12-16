@@ -109,7 +109,7 @@ initialized. With an older volume, create it by hand:
 
 ## Production
 
-Build the production image:
+Build the production image (CI does this for each GitHub release):
 
 ```bash
 docker build --target runner -t boardgame-inserts .
@@ -167,6 +167,14 @@ volumes:
   postgres_data:
 ```
 
+### CI/CD
+
+`.github/workflows/ci.yml` runs the backend tests (with Pint) and the frontend lint and
+build on every push to `main` and on pull requests. Publishing a GitHub release with a tag
+like `v1.0.0` also builds the production image for amd64 and arm64 and publishes it as a
+package on the repository: `ghcr.io/seanlw/board-game-inserts` tagged `1.0.0`, `1.0` and
+`latest`. It needs no secrets; the workflow's own token can write packages. The first
+package is private: to pull it without logging in, make it public in the package settings.
 
 ## Credits
 
