@@ -14,7 +14,7 @@ import { SyncProgress } from '@/components/sync-progress';
 
 type Show = 'inserts' | 'all' | 'none';
 type StatusFilter = 'owned' | 'wishlist' | 'prevowned' | 'wanttoplay' | 'all';
-type Sort = 'name' | 'added' | 'inserts' | 'rank' | 'rating' | 'myrating' | 'plays';
+type Sort = 'name' | 'added' | 'inserts';
 type View = 'grid' | 'list';
 
 const statusOptions: Array<{ id: StatusFilter; label: string }> = [
@@ -29,13 +29,7 @@ const sortOptions: Array<{ id: Sort; label: string }> = [
   { id: 'name', label: 'Title (A–Z)' },
   { id: 'added', label: 'Recently added' },
   { id: 'inserts', label: 'Most designs' },
-  { id: 'rank', label: 'BGG rank' },
-  { id: 'rating', label: 'BGG rating' },
-  { id: 'myrating', label: 'My rating' },
-  { id: 'plays', label: 'Most played' },
 ];
-
-const playerOptions = ['any', '1', '2', '3', '4', '5', '6'] as const;
 
 function matchesStatus(game: CollectionGame, filter: StatusFilter): boolean {
   const c = game.collection;
@@ -51,15 +45,6 @@ function matchesStatus(game: CollectionGame, filter: StatusFilter): boolean {
     default:
       return true;
   }
-}
-
-function fitsPlayers(game: CollectionGame, players: string): boolean {
-  if (players === 'any') return true;
-  const n = Number(players);
-  const min = game.minPlayers ?? game.maxPlayers;
-  const max = game.maxPlayers ?? game.minPlayers;
-  if (min == null || max == null) return false;
-  return n === 6 ? max >= 6 : min <= n && max >= n;
 }
 
 function statusTag(game: CollectionGame): string | null {
@@ -87,14 +72,6 @@ function sortGames(games: CollectionGame[], sort: Sort): CollectionGame[] {
       );
     case 'inserts':
       return sorted.sort(desc((g) => g.entryCount));
-    case 'rank':
-      return sorted.sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || byName(a, b));
-    case 'rating':
-      return sorted.sort(desc((g) => g.rating));
-    case 'myrating':
-      return sorted.sort(desc((g) => g.collection.userRating));
-    case 'plays':
-      return sorted.sort(desc((g) => g.collection.numPlays));
     default:
       return sorted.sort(byName);
   }
@@ -122,8 +99,9 @@ export function CollectionPage() {
   const q = searchParams.get('q') ?? '';
   const show = (searchParams.get('show') as Show) || 'inserts';
   const statusFilter = (searchParams.get('status') as StatusFilter) || 'owned';
-  const players = searchParams.get('players') || 'any';
-  const sort = (searchParams.get('sort') as Sort) || 'name';
+  // Old links may carry a sort that no longer exists (rank, plays…): fall back to title.
+  const sortParam = searchParams.get('sort');
+  const sort: Sort = sortOptions.find((o) => o.id === sortParam)?.id ?? 'name';
   const view = (searchParams.get('view') as View) || 'grid';
 
   const setParam = useCallback(
@@ -208,11 +186,10 @@ export function CollectionPage() {
     const filtered = inStatus.filter(
       (g) =>
         (show === 'all' || (show === 'inserts' ? g.entryCount > 0 : g.entryCount === 0)) &&
-        fitsPlayers(g, players) &&
         (!needle || g.name.toLowerCase().includes(needle)),
     );
     return sortGames(filtered, sort);
-  }, [inStatus, show, players, q, sort]);
+  }, [inStatus, show, q, sort]);
 
   const withInserts = inStatus.filter((g) => g.entryCount > 0);
   const designCount = withInserts.reduce((sum, g) => sum + g.entryCount, 0);
@@ -292,7 +269,7 @@ export function CollectionPage() {
       {detailsPending > 0 && (
         <p className="mt-3 flex items-center gap-2 text-[13px] font-semibold text-muted-foreground" role="status">
           <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          Fetching player counts and rankings for {plural(detailsPending, 'game')} from BGG…
+          Fetching game details for {plural(detailsPending, 'game')} from BGG…
         </p>
       )}
 
@@ -357,18 +334,6 @@ export function CollectionPage() {
                 ))}
               </SelectContent>
             </Select>
-            <Select value={players} onValueChange={(v) => setParam('players', v, 'any')}>
-              <SelectTrigger aria-label="Player count" className="h-10 lg:w-[140px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {playerOptions.map((p) => (
-                  <SelectItem key={p} value={p}>
-                    {p === 'any' ? 'Any players' : p === '6' ? '6+ players' : `${p} ${p === '1' ? 'player' : 'players'}`}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
             <Select value={sort} onValueChange={(v) => setParam('sort', v, 'name')}>
               <SelectTrigger aria-label="Sort by" className="h-10 lg:w-[170px]">
                 <SelectValue />
@@ -394,7 +359,7 @@ export function CollectionPage() {
         </div>
       ) : results.length === 0 ? (
         <EmptyResults
-          filtered={q !== '' || players !== 'any'}
+          filtered={q !== ''}
           show={show}
           statusEmpty={inStatus.length === 0}
           onClear={() => setSearchParams({}, { replace: true })}
