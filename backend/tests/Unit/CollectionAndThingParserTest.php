@@ -25,6 +25,24 @@ class CollectionAndThingParserTest extends TestCase
 
         $this->assertSame('2024-05-06 07:08:09', $catan['item']['bgg_modified_at'], 'the latest change of either copy');
 
+        // The owned copy's edition wins over the traded copy's, and the edition's art,
+        // year and title stay off the shared game row.
+        $this->assertSame([
+            'id' => 9001,
+            'title' => 'Catan: 25th Anniversary Edition',
+            'name' => '25th Anniversary Edition',
+            'year' => 2020,
+            'publisher' => 'KOSMOS',
+            'language' => 'English',
+            'imageUrl' => 'https://cf.geekdo-images.com/catan-25th.jpg',
+            'thumbnailUrl' => 'https://cf.geekdo-images.com/catan-25th-small.jpg',
+            'box' => ['width' => 11.75, 'length' => 15.75, 'depth' => 3.5],
+        ], $catan['item']['version']);
+        $this->assertSame('Catan', $catan['game']['name']);
+        $this->assertNull($catan['game']['year_published']);
+        $this->assertNull($catan['game']['thumbnail_url']);
+        $this->assertNull($items[555]['item']['version']);
+
         $this->assertTrue($items[555]['item']['wishlist']);
         $this->assertSame('2019-03-04 05:06:07', $items[555]['item']['bgg_modified_at']);
         $this->assertNull($items[555]['game']['rank']);

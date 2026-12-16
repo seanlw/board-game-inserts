@@ -31,6 +31,22 @@ export interface Game {
   baseGameIds: number[];
 }
 
+/** The edition (BGG "version") set on the user's copy. */
+export interface GameVersion {
+  id: number;
+  /** The game's name as BGG shows it for this edition. */
+  title: string | null;
+  /** The edition itself, e.g. "English edition". */
+  name: string | null;
+  year: number | null;
+  publisher: string | null;
+  language: string | null;
+  imageUrl: string | null;
+  thumbnailUrl: string | null;
+  /** Box size in inches. */
+  box: { width: number; length: number; depth: number } | null;
+}
+
 export interface CollectionStatus {
   own: boolean;
   prevOwned: boolean;
@@ -43,6 +59,8 @@ export interface CollectionStatus {
   numPlays: number;
   /** When the BGG collection entry was last modified (BGG reports no added date). */
   modifiedAt: string | null;
+  /** The edition the user owns, when one is set on BGG. */
+  version: GameVersion | null;
 }
 
 export interface CollectionGame extends Game {

@@ -43,6 +43,7 @@ class ApiTest extends TestCase
                 'own' => $id !== 555,
                 'wishlist' => $id === 555,
                 'bgg_modified_at' => $id === 13 ? '2026-12-01 10:00:00' : null,
+                'version' => $id === 13 ? json_encode(['id' => 9001, 'name' => '25th Anniversary Edition', 'year' => 2020]) : null,
             ]);
         }
 
@@ -94,6 +95,8 @@ class ApiTest extends TestCase
         $this->assertTrue($games[13]['collection']['own']);
         $this->assertSame('2026-12-01T10:00:00+00:00', $games[13]['collection']['modifiedAt']);
         $this->assertNull($games[555]['collection']['modifiedAt']);
+        $this->assertSame('25th Anniversary Edition', $games[13]['collection']['version']['name']);
+        $this->assertNull($games[555]['collection']['version']);
 
         $this->assertSame(0, $games[926]['entryCount']);
         $this->assertSame([['bggId' => 13, 'name' => 'Catan', 'entryCount' => 2]], $games[926]['baseGamesWithInserts']);

@@ -48,6 +48,7 @@ class CollectionSyncer
                 DB::table('collection_items')->upsert(
                     array_map(fn ($id) => [
                         ...$chunk[$id]['item'],
+                        'version' => $chunk[$id]['item']['version'] === null ? null : json_encode($chunk[$id]['item']['version']),
                         'bgg_user_id' => $user->id,
                         'bgg_id' => $id,
                         'created_at' => $now,
@@ -55,7 +56,7 @@ class CollectionSyncer
                     ], array_keys($chunk)),
                     ['bgg_user_id', 'bgg_id'],
                     ['own', 'prev_owned', 'want_to_play', 'want_to_buy', 'wishlist', 'preordered',
-                        'for_trade', 'user_rating', 'num_plays', 'bgg_modified_at', 'updated_at'],
+                        'for_trade', 'user_rating', 'num_plays', 'bgg_modified_at', 'version', 'updated_at'],
                 );
             }
 

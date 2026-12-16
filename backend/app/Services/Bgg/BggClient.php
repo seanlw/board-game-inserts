@@ -86,7 +86,7 @@ class BggClient
 
     private function collectionXml(string $username, array $params): string
     {
-        $response = $this->get('/xmlapi2/collection', ['username' => $username, 'stats' => 1, ...$params]);
+        $response = $this->get('/xmlapi2/collection', ['username' => $username, 'stats' => 1, 'version' => 1, ...$params]);
 
         if ($response->status() === 202) {
             throw new BggQueuedException("Collection for {$username} is queued at BGG");

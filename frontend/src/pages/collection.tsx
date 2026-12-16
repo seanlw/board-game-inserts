@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, ExternalLink, LayoutGrid, List, Loader2, RefreshCw, Search, SearchX } from 'lucide-react';
 import { ApiError, apiGet, apiPost } from '@/lib/api';
+import { editionLabel, withEdition } from '@/lib/edition';
 import type { CollectionGame, UserStatus } from '@/lib/types';
 import { addRecentUser } from '@/lib/recent-users';
 import { cn, compareTitles, formatNumber, getBggUserUrl, plural, timeAgo } from '@/lib/utils';
@@ -156,7 +157,8 @@ export function CollectionPage() {
     if (!gamesKey) return;
     const controller = new AbortController();
     apiGet<{ games: CollectionGame[] }>(`/api/users/${encodeURIComponent(username)}/games`, controller.signal)
-      .then((data) => setGames(data.games))
+      // Show each game as owned: the edition's title, year and art when one is set on BGG.
+      .then((data) => setGames(data.games.map((g) => withEdition(g, g.collection.version))))
       .catch((e) => {
         if (!controller.signal.aborted) setLoadError(e instanceof ApiError ? e.message : 'Could not load games.');
       });
@@ -385,6 +387,8 @@ export function CollectionPage() {
                   layout={view}
                   tag={statusFilter === 'owned' ? null : statusTag(game)}
                   note={base ? `Base game has ${plural(base.entryCount, 'design')}` : null}
+                  edition={game.collection.version ? editionLabel(game.collection.version) : null}
+                  linkState={game.collection.version ? { version: game.collection.version } : undefined}
                   footnote={sort === 'modified' && game.collection.modifiedAt ? `Modified ${timeAgo(game.collection.modifiedAt)}` : null}
                 />
               );

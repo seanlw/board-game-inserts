@@ -83,6 +83,7 @@ class BggUserController extends Controller
                     'userRating' => $item->user_rating,
                     'numPlays' => $item->num_plays,
                     'modifiedAt' => $item->bgg_modified_at?->toIso8601String(),
+                    'version' => $item->version,
                 ],
                 'entryCount' => $own['entries'] ?? 0,
                 'linkCount' => $own['links'] ?? 0,

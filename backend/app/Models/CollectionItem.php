@@ -29,6 +29,7 @@ class CollectionItem extends Model
             'for_trade' => 'boolean',
             'user_rating' => 'float',
             'bgg_modified_at' => 'datetime',
+            'version' => 'array',
         ];
     }
 

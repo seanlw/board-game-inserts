@@ -16,15 +16,19 @@ export interface GameCardProps {
   note?: string | null;
   /** Small muted line such as "Modified 3 days ago". */
   footnote?: string | null;
+  /** The owned edition, e.g. "English edition · Fantasy Flight Games". */
+  edition?: string | null;
+  /** Extra router state for the game page, such as the owned edition. */
+  linkState?: Record<string, unknown>;
   layout?: 'grid' | 'list';
 }
 
-export function GameCard({ game, entryCount, sources, tag, note, footnote, layout = 'grid' }: GameCardProps) {
+export function GameCard({ game, entryCount, sources, tag, note, footnote, edition, linkState, layout = 'grid' }: GameCardProps) {
   const location = useLocation();
   const players = formatPlayers(game);
   const time = formatPlayTime(game.playingTime);
   const to = `/games/${game.bggId}`;
-  const state = { from: location.pathname + location.search };
+  const state = { ...linkState, from: location.pathname + location.search };
   const muted = entryCount === 0 && !note;
 
   if (layout === 'list') {
@@ -44,6 +48,7 @@ export function GameCard({ game, entryCount, sources, tag, note, footnote, layou
           </div>
           <p className="mt-0.5 truncate text-[12.5px] text-muted-foreground">
             {[game.yearPublished, players, time].filter(Boolean).join(' · ')}
+            {edition && <span> · {edition}</span>}
             {note && <span className="text-violet-ink"> · {note}</span>}
             {footnote && <span> · {footnote}</span>}
           </p>
@@ -83,6 +88,11 @@ export function GameCard({ game, entryCount, sources, tag, note, footnote, layou
           <h3 className="line-clamp-2 text-[14.5px] font-extrabold leading-tight group-hover:text-primary-ink">{game.name}</h3>
           {game.isExpansion && <Puzzle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-violet-ink" aria-label="Expansion" />}
         </div>
+        {edition && (
+          <p className="truncate text-[12px] font-semibold text-muted-foreground" title={edition}>
+            {[game.yearPublished, edition].filter(Boolean).join(' · ')}
+          </p>
+        )}
         {(players || time) && (
           <p className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[12.5px] text-muted-foreground">
             {players && (

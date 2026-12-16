@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { ArrowLeft, Clock, ExternalLink, Gauge, Plus, Puzzle, Star, Trophy, Users } from 'lucide-react';
+import { ArrowLeft, Clock, ExternalLink, Gauge, Package, Plus, Puzzle, Star, Trophy, Users } from 'lucide-react';
 import { ApiError, apiGet } from '@/lib/api';
-import type { Entry, GameDetail, SourceKey } from '@/lib/types';
+import type { Entry, GameDetail, GameVersion, SourceKey } from '@/lib/types';
+import { editionLabel, formatBox, withEdition } from '@/lib/edition';
 import { sourceLabel } from '@/lib/sources';
 import { cn, formatPlayTime, formatPlayers, getBggGameUrl, plural } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -38,7 +39,8 @@ function EntryGrid({ entries, source, fallbackImage }: { entries: Entry[]; sourc
 export function GamePage() {
   const { bggId } = useParams();
   const location = useLocation();
-  const from = (location.state as { from?: string } | null)?.from;
+  // Opened from a shelf, the state carries the edition the user owns.
+  const { from, version } = (location.state as { from?: string; version?: GameVersion } | null) ?? {};
   const [data, setData] = useState<GameDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [source, setSource] = useState<SourceKey | 'all'>('all');
@@ -98,7 +100,8 @@ export function GamePage() {
     );
   }
 
-  const { game, entries, baseGames, expansions } = data;
+  const { entries, baseGames, expansions } = data;
+  const game = withEdition(data.game, version);
   const facts = [
     { icon: Users, label: 'Players', value: formatPlayers(game) },
     { icon: Clock, label: 'Play time', value: formatPlayTime(game.playingTime) },
@@ -140,6 +143,22 @@ export function GamePage() {
             {game.name}
             {game.yearPublished && <span className="ml-2 font-semibold text-muted-foreground">({game.yearPublished})</span>}
           </h1>
+          {version && (
+            <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5 font-bold text-foreground">
+                <Package className="h-4 w-4 text-primary-ink" /> Your edition
+              </span>
+              <a
+                href={`https://boardgamegeek.com/boardgameversion/${version.id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold hover:text-primary-ink hover:underline"
+              >
+                {[editionLabel(version), version.language].filter(Boolean).join(' · ')}
+              </a>
+              {version.box && <span>· Box {formatBox(version.box)}</span>}
+            </p>
+          )}
           {facts.length > 0 && (
             <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
               {facts.map((f) => (

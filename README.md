@@ -36,7 +36,9 @@ The backend lives in `backend/` (API only, under `/api`), the frontend in `front
    wishlist, previously owned, want to play…). BGG answers the first request with "queued"
    while it builds the collection, so the job retries every few seconds and the page shows
    progress until it's ready. Collections are refreshed after `BGG_COLLECTION_TTL_HOURS`,
-   or with **Refresh from BGG**.
+   or with **Refresh from BGG**. When a copy has an edition (BGG "version") set, the shelf
+   and the game page opened from it show that edition's title, year, box art, publisher and
+   box size; the game's own data stays shared by everyone.
 3. **Game details.** Player counts, weight, rank and, for expansions, their base games come
    from the BGG thing endpoint, 20 games per request, in the background. An expansion with
    no inserts of its own shows its base game's inserts.

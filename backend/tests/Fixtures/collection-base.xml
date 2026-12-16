@@ -1,21 +1,45 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <items totalitems="3" termsofuse="https://boardgamegeek.com/xmlapi/termsofuse" pubdate="Wed, 16 Dec 2026 11:00:00 +0000">
 <item objecttype="thing" objectid="13" subtype="boardgame" collid="1">
-<name sortindex="1">Catan</name>
-<yearpublished>1995</yearpublished>
-<image>https://cf.geekdo-images.com/catan.png</image>
-<thumbnail>https://cf.geekdo-images.com/catan-small.png</thumbnail>
+<name sortindex="1">Catan: 25th Anniversary Edition</name>
+<yearpublished>2020</yearpublished>
+<image>https://cf.geekdo-images.com/catan-25th.jpg</image>
+<thumbnail>https://cf.geekdo-images.com/catan-25th-small.jpg</thumbnail>
 <stats minplayers="3" maxplayers="4" minplaytime="60" maxplaytime="120" playingtime="120" numowned="200000">
 <rating value="7"><usersrated value="1"/><average value="7.09123"/><bayesaverage value="6.9"/><ranks><rank type="subtype" id="1" name="boardgame" friendlyname="Board Game Rank" value="624" bayesaverage="6.9"/><rank type="family" id="5499" name="familygames" friendlyname="Family Game Rank" value="100" bayesaverage="6.9"/></ranks></rating>
 </stats>
 <status own="1" prevowned="0" fortrade="0" want="0" wanttoplay="0" wanttobuy="0" wishlist="0" preordered="0" lastmodified="2020-01-01 00:00:00"/>
 <numplays>12</numplays>
+<version><item type="boardgameversion" id="9001">
+<thumbnail>https://cf.geekdo-images.com/catan-25th-small.jpg</thumbnail>
+<image>https://cf.geekdo-images.com/catan-25th.jpg</image>
+<canonicalname value="Catan"></canonicalname>
+<link type="boardgameversion" id="13" value="Catan" inbound="true"/>
+<name type="primary" sortindex="1" value="25th Anniversary Edition" />
+<link type="boardgamepublisher" id="37" value="KOSMOS" />
+<yearpublished value="2020" />
+<productcode value="" />
+<width value="11.75" />
+<length value="15.75" />
+<depth value="3.5" />
+<weight value="0" />
+<link type="language" id="2184" value="English" />
+</item></version>
 </item>
 <item objecttype="thing" objectid="13" subtype="boardgame" collid="2">
 <name sortindex="1">Catan</name>
 <stats minplayers="3" maxplayers="4" playingtime="120"><rating value="N/A"><average value="7.09"/><ranks><rank type="subtype" value="624"/></ranks></rating></stats>
 <status own="0" prevowned="0" fortrade="1" want="0" wanttoplay="0" wanttobuy="0" wishlist="0" preordered="0" lastmodified="2024-05-06 07:08:09"/>
 <numplays>3</numplays>
+<version><item type="boardgameversion" id="9002">
+<thumbnail>https://cf.geekdo-images.com/catan-old-small.jpg</thumbnail>
+<image>https://cf.geekdo-images.com/catan-old.jpg</image>
+<name type="primary" sortindex="1" value="German first edition" />
+<yearpublished value="1995" />
+<width value="0" />
+<length value="0" />
+<depth value="0" />
+</item></version>
 </item>
 <item objecttype="thing" objectid="555" subtype="boardgame" collid="3">
 <name sortindex="1">Wished Game</name>

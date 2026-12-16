@@ -60,6 +60,12 @@ class CollectionSyncTest extends TestCase
             CollectionItem::where('bgg_user_id', $user->id)->where('bgg_id', 13)->first()->bgg_modified_at->format('Y-m-d H:i:s'),
         );
 
+        $this->assertSame(
+            '25th Anniversary Edition',
+            CollectionItem::where('bgg_user_id', $user->id)->where('bgg_id', 13)->first()->version['name'],
+        );
+        Http::assertSent(fn ($request) => str_contains($request->url(), '/xmlapi2/collection') && str_contains($request->url(), 'version=1'));
+
         Queue::assertPushedOn('details', SyncGameDetails::class);
     }
 
