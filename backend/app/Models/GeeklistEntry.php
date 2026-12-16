@@ -17,6 +17,7 @@ class GeeklistEntry extends Model
         return [
             'image_urls' => 'array',
             'image_ids' => 'array',
+            'photo_urls' => 'array',
             'posted_at' => 'datetime',
             'edited_at' => 'datetime',
         ];
@@ -48,7 +49,8 @@ class GeeklistEntry extends Model
             'designer' => $this->designer,
             'excerpt' => $this->excerpt,
             'username' => $this->username,
-            'imageUrls' => $this->image_urls ?? [],
+            // Pictures linked in the post first, then its BGG gallery photos.
+            'imageUrls' => array_values(array_unique([...$this->image_urls ?? [], ...$this->photo_urls ?? []])),
             'thumbs' => $this->thumbs,
             'commentCount' => $this->comment_count,
             'postedAt' => $this->posted_at?->toIso8601String(),

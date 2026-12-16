@@ -108,17 +108,49 @@ class BggClient
         return $body;
     }
 
+    /**
+     * One page of GeekList items from BGG's web API (the JSON the website itself reads).
+     * Its rendered bodies are the only place that turns [imageid=N] into photo URLs. It is
+     * public and undocumented, so it gets no token, and callers should treat any failure
+     * as "no photos".
+     *
+     * @return array{data: list<array<string, mixed>>, pagination: array{total: int, perPage: int}}
+     */
+    public function geeklistItemsPage(int $geeklistId, int $page): array
+    {
+        $response = $this->send(
+            rtrim(config('bgg.web_api_url'), '/').'/listitem',
+            ['listid' => $geeklistId, 'page' => $page],
+            ['Accept' => 'application/json'],
+        );
+
+        $this->ensureSuccessful($response, "GeekList {$geeklistId} page {$page}");
+        $json = $response->json();
+
+        if (! is_array($json) || ! is_array($json['data'] ?? null) || ! isset($json['pagination']['total'])) {
+            throw new BggException("Unexpected response for GeekList {$geeklistId} page {$page}");
+        }
+
+        return $json;
+    }
+
     private function get(string $path, array $query): Response
     {
+        return $this->send(rtrim(config('bgg.base_url'), '/').$path, $query, $this->headers());
+    }
+
+    private function send(string $url, array $query, array $headers): Response
+    {
+        $path = parse_url($url, PHP_URL_PATH);
         $attempt = 0;
 
         while (true) {
             $this->throttle();
 
             try {
-                $response = Http::withHeaders($this->headers())
+                $response = Http::withHeaders($headers)
                     ->timeout(config('bgg.timeout_seconds'))
-                    ->get(rtrim(config('bgg.base_url'), '/').$path, $query);
+                    ->get($url, $query);
             } catch (ConnectionException $e) {
                 throw new BggException('Could not reach BoardGameGeek: '.$e->getMessage(), previous: $e);
             }

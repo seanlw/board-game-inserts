@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Jobs\SyncGameDetails;
+use App\Jobs\SyncGeeklistPhotos;
 use App\Models\GeeklistEntry;
 use App\Services\Bgg\BggClient;
 use App\Services\Bgg\BggQueuedException;
@@ -90,6 +91,10 @@ class GeeklistSyncer
                 DB::table('insert_links')->insert($chunk);
             }
         });
+
+        if (config('bgg.sync_photos')) {
+            SyncGeeklistPhotos::dispatch();
+        }
 
         SyncGameDetails::dispatchForStale(
             array_values(array_unique(array_column(array_column($parsed, 'entry'), 'bgg_id'))),

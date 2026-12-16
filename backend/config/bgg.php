@@ -7,6 +7,11 @@ return [
 
     'base_url' => env('BGG_BASE_URL', 'https://boardgamegeek.com'),
 
+    // BGG's web API, read only for the gallery photos GeekList entries embed (the XML API
+    // gives just their ids). Set BGG_SYNC_PHOTOS=false to skip it.
+    'web_api_url' => env('BGG_WEB_API_URL', 'https://api.geekdo.com/api'),
+    'sync_photos' => (bool) env('BGG_SYNC_PHOTOS', true),
+
     // The "3D Prints for Board Games" GeekList the insert catalog is built from.
     'geeklist_id' => (int) env('BGG_GEEKLIST_ID', 186909),
 

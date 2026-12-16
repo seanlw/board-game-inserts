@@ -23,6 +23,12 @@ The backend lives in `backend/` (API only, under `/api`), the frontend in `front
    for, so entries are matched to games by BGG id. Links are pulled out of the entry and its
    comments and sorted by site (Thingiverse, Printables, MakerWorld, Cults3D…). Image links
    become preview pictures, and shopping links (Amazon and the like) are dropped.
+   Most entries show their insert photos from BGG's own gallery (`[imageid=N]`), which
+   the XML API gives only as ids. After each import, a background job reads the list's
+   pages from BGG's web API (`api.geekdo.com`, the JSON the website uses; about 210
+   requests through the same throttle, no token sent) to get those photo URLs. That API is
+   undocumented, so the job is best effort: if it fails, cards keep the photos they had,
+   or show the game's box art. `BGG_SYNC_PHOTOS=false` turns it off.
 2. **Collections.** Looking up a username queues a sync of the user's BGG collection (owned,
    wishlist, previously owned, want to play…). BGG answers the first request with "queued"
    while it builds the collection, so the job retries every few seconds and the page shows
@@ -69,6 +75,7 @@ docker compose exec -u www-data app php artisan inserts:sync-geeklist --now
 | Command | What it does |
 |---|---|
 | `inserts:sync-geeklist` | Queue a GeekList import. `--now` runs it in the foreground and waits for BGG; `--if-stale` only syncs when the catalog is out of date; `--file=path.xml` imports a saved copy of the GeekList XML. |
+| `inserts:sync-geeklist-photos` | Queue a refresh of the entries' BGG gallery photos (runs after every import anyway). `--now` runs it in the foreground. |
 | `inserts:sync-game-details` | Queue detail fetches for games with missing or outdated details. `--all` refreshes every game. |
 
 Run them with `docker compose exec -u www-data app php artisan <command>`.
@@ -120,6 +127,7 @@ Environment variables:
 | `TRUSTED_PROXIES` | Comma-separated proxies allowed to set `X-Forwarded-For` (default: private network ranges). Make sure your reverse proxy overwrites that header rather than appending a client-supplied one. |
 | `BGG_SYNCS_PER_MINUTE`, `BGG_SYNCS_PER_MINUTE_TOTAL` | Collection syncs one client (an IPv4 address or an IPv6 /64) may start per minute, default 10, refused past that; and everyone together, default 60, delayed past that |
 | `BGG_GEEKLIST_TTL_HOURS`, `BGG_COLLECTION_TTL_HOURS`, `BGG_MIN_REQUEST_INTERVAL_MS` | Optional tuning |
+| `BGG_SYNC_PHOTOS` | `false` skips fetching entries' gallery photos from BGG's web API (default `true`) |
 
 An example stack:
 
