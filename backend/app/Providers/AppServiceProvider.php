@@ -18,7 +18,5 @@ class AppServiceProvider extends ServiceProvider
     {
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
 
-        // Each refresh costs two BGG requests, so keep people from hammering it.
-        RateLimiter::for('bgg-sync', fn (Request $request) => Limit::perMinute(6)->by($request->ip()));
     }
 }

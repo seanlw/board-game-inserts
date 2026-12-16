@@ -16,5 +16,7 @@ Route::middleware('throttle:api')->group(function () {
 
     Route::get('/users/{username}', [BggUserController::class, 'show']);
     Route::get('/users/{username}/games', [BggUserController::class, 'games']);
-    Route::post('/users/{username}/sync', [BggUserController::class, 'sync'])->middleware('throttle:bgg-sync');
+
+    // Lookups and refreshes that start a BGG sync are limited in the controller.
+    Route::post('/users/{username}/sync', [BggUserController::class, 'sync']);
 });

@@ -25,6 +25,9 @@ return [
     // The thing endpoint accepts at most this many ids per request.
     'thing_batch_size' => 20,
 
+    // Collection syncs one client IP may start per minute (new lookups and refreshes).
+    'syncs_per_minute' => (int) env('BGG_SYNCS_PER_MINUTE', 10),
+
     'timeout_seconds' => (int) env('BGG_TIMEOUT_SECONDS', 60),
 
 ];

@@ -101,7 +101,11 @@ final class BbCode
             $url = 'https://'.$url;
         }
 
-        if (! filter_var($url, FILTER_VALIDATE_URL) || LinkSources::host($url) === null) {
+        // Only web links: these end up as hrefs, so javascript: and friends must never pass.
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+        if (! in_array($scheme, ['http', 'https'], true)
+            || ! filter_var($url, FILTER_VALIDATE_URL)
+            || LinkSources::host($url) === null) {
             return null;
         }
 

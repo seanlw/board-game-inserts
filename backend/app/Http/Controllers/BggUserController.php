@@ -8,6 +8,7 @@ use App\Models\Game;
 use App\Support\InsertCounts;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 
 class BggUserController extends Controller
 {
@@ -20,7 +21,7 @@ class BggUserController extends Controller
         $user = $this->resolve($username);
 
         if ($user->needsSync()) {
-            $user->requestSync();
+            $this->startSync($user);
         }
 
         return response()->json($this->status($user));
@@ -33,7 +34,7 @@ class BggUserController extends Controller
 
         $recentlySynced = $user->synced_at?->gt(now()->subMinute());
         if ((! $user->isSyncing() || $user->needsSync()) && ! $recentlySynced) {
-            $user->requestSync();
+            $this->startSync($user);
         }
 
         return response()->json($this->status($user), 202);
@@ -90,6 +91,21 @@ class BggUserController extends Controller
         })->values();
 
         return response()->json(['games' => $games]);
+    }
+
+    /**
+     * Each sync costs BGG requests made with our token, and looking up any new username
+     * starts one, so syncs are limited per client IP whichever endpoint starts them.
+     */
+    private function startSync(BggUser $user): void
+    {
+        $allowed = RateLimiter::attempt(
+            'bgg-sync:'.request()->ip(),
+            (int) config('bgg.syncs_per_minute'),
+            fn () => $user->requestSync(),
+        );
+
+        abort_unless($allowed, 429, 'Too many BoardGameGeek lookups. Please wait a minute and try again.');
     }
 
     private function resolve(string $username): BggUser

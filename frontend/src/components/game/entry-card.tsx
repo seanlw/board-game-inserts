@@ -5,7 +5,14 @@ import { SourceBadge } from '@/components/game/source-badge';
 import { Logo } from '@/components/ui/logo';
 import { cn, formatDateShort, getGameCoverClass, shortUrl } from '@/lib/utils';
 
+/** Only ever link to web pages, whatever the data says. */
+function isWebUrl(url: string): boolean {
+  return /^https?:\/\//i.test(url);
+}
+
 function LinkRow({ link }: { link: InsertLink }) {
+  if (!isWebUrl(link.url)) return null;
+
   return (
     <a
       href={link.url}

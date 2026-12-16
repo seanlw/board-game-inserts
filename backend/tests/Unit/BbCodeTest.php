@@ -51,4 +51,14 @@ class BbCodeTest extends TestCase
 
         $this->assertSame("Great insert quoted\nit", $result['text']);
     }
+
+    public function test_only_web_links_are_kept(): void
+    {
+        $result = BbCode::parse(
+            '[url=javascript://x%0Aalert(1)]Click[/url] [url]data:text/html,hi[/url] [url=ftp://files.example.com/a.stl]ftp[/url]'
+            .' [url=https://www.printables.com/model/1]Real[/url]'
+        );
+
+        $this->assertSame(['https://www.printables.com/model/1'], array_column($result['links'], 'url'));
+    }
 }

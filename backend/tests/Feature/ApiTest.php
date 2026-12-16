@@ -131,4 +131,19 @@ class ApiTest extends TestCase
             ->assertJson(['games' => 2, 'entries' => 3, 'links' => 6])
             ->assertJsonPath('sources.0.source', 'thingiverse');
     }
+
+    public function test_lookups_that_start_a_sync_are_rate_limited_per_client(): void
+    {
+        config(['bgg.syncs_per_minute' => 2]);
+
+        $this->getJson('/api/users/first')->assertOk();
+        $this->getJson('/api/users/second')->assertOk();
+        $this->getJson('/api/users/third')->assertStatus(429);
+        Queue::assertPushed(SyncCollection::class, 2);
+
+        // Looking at a collection that doesn't need a sync still works.
+        $this->readyUser();
+        $this->getJson('/api/users/tester')->assertOk();
+        $this->postJson('/api/users/fourth/sync')->assertStatus(429);
+    }
 }
