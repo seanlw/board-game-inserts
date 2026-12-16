@@ -9,7 +9,6 @@ export type SourceKey =
   | 'tinkercad'
   | 'youmagine'
   | 'cgtrader'
-  | 'shapeways'
   | 'github'
   | 'youtube'
   | 'other';

@@ -25,7 +25,10 @@ The backend lives in `backend/` (API only, under `/api`), the frontend in `front
    become preview pictures. Only links to a design are kept: on the big print sites that
    means a design or collection page (not a designer's profile, a "make" or a search), and
    shops, social sites, videos, tools like PrusaSlicer and bare home pages (the game's
-   own site) are dropped. The rules are in `LinkSources`.
+   own site) are dropped. Only free designs are listed, so stores selling files or prints
+   (Etsy, Shapeways, Board Game Meta…) and CGTrader's paid models are dropped too. Sites
+   that mix free and paid models under one kind of link (Cults3D, MyMiniFactory…) are kept.
+   The rules are in `LinkSources`.
    Most entries show their insert photos from BGG's own gallery (`[imageid=N]`), which
    the XML API gives only as ids. After each import, a background job reads the list's
    pages from BGG's web API (`api.geekdo.com`, the JSON the website uses; about 210

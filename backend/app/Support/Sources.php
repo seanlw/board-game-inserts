@@ -7,7 +7,7 @@ final class Sources
     /** Display order: the big model sites first, "other" last. */
     public const ORDER = [
         'thingiverse', 'printables', 'makerworld', 'cults3d', 'myminifactory', 'thangs',
-        'bgg', 'tinkercad', 'youmagine', 'cgtrader', 'shapeways', 'github', 'youtube', 'other',
+        'bgg', 'tinkercad', 'youmagine', 'cgtrader', 'github', 'youtube', 'other',
     ];
 
     /** @param list<string> $sources */

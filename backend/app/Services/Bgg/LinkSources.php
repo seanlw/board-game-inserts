@@ -15,7 +15,6 @@ final class LinkSources
         'myminifactory.com' => 'myminifactory',
         'thangs.com' => 'thangs',
         'boardgamegeek.com' => 'bgg',
-        'shapeways.com' => 'shapeways',
         'tinkercad.com' => 'tinkercad',
         'youmagine.com' => 'youmagine',
         'cgtrader.com' => 'cgtrader',
@@ -50,6 +49,19 @@ final class LinkSources
     ];
 
     /**
+     * Shops and print-on-demand services: the site only lists free designs, and these
+     * sell the files or printed parts.
+     */
+    private const PAID_HOSTS = [
+        'etsy.com', 'shapeways.com', 'shpws.me', 'sculpteo.com', 'i.materialise.com', 'treatstock.com',
+        'boardgamemeta.com', 'imperialterrain.com', 'meeplerealty.com', 'nextlevelboardgaming.com',
+        'gozu.zone', 'storeallthebits.com', 'paquisto.com', 'meepleforge.com', 'wargaming3d.com',
+        'wargamevault.com', 'gamesup.nl', 'slithytovedesign.co.uk', 'goodiebaggsgames.co.uk',
+        'boardgamegeekstore.com', 'meeplesource.com', 'spielematerial.de', 'swanpanasiasleeves.com',
+        'apexmagnets.com', 'walmart.com',
+    ];
+
+    /**
      * For the big 3D-print sites, the paths that are one design (or a collection of them),
      * so profiles, shop fronts, "makes" and help pages are left out. A site not listed
      * here takes any page but its home page.
@@ -61,10 +73,10 @@ final class LinkSources
         'cults3d' => ['#^/:\d+#', '#^/[a-z]{2}/(?!users/)[^/]+/[^/]+/[^/]+#'],
         'thangs' => ['#^/m/\d+#', '#/3d-model/#'],
         'myminifactory' => ['#^/object/#'],
-        'shapeways' => ['#^/product/#'],
         'tinkercad' => ['#^/(things|embed)/#'],
         'youmagine' => ['#^/designs/#'],
-        'cgtrader' => ['#^/(free-)?3d-(print-)?models/#'],
+        // CGTrader sells most models; only its free section is kept.
+        'cgtrader' => ['#^/free-3d-(print-)?models/#'],
         'bgg' => ['#/(filepage|file)/#'],
         // Videos show a design off; they don't hold the files.
         'youtube' => [],
@@ -106,8 +118,8 @@ final class LinkSources
     }
 
     /**
-     * Whether a link is worth listing as a printable design: an image, a shop or social
-     * page, a designer's profile, a tool or some site's home page is not.
+     * Whether a link is worth listing as a free printable design: an image, a shop selling
+     * files or prints, a social page, a designer's profile, a tool or some site's home page is not.
      */
     public static function isPrintLink(string $url): bool
     {
@@ -116,7 +128,7 @@ final class LinkSources
         }
 
         $host = self::host($url) ?? '';
-        foreach (self::IGNORED_HOSTS as $ignored) {
+        foreach ([...self::IGNORED_HOSTS, ...self::PAID_HOSTS] as $ignored) {
             if ($host === $ignored || str_ends_with($host, '.'.$ignored)) {
                 return false;
             }

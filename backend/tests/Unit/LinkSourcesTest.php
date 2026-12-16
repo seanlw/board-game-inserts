@@ -47,8 +47,8 @@ class LinkSourcesTest extends TestCase
             'https://www.myminifactory.com/object/3d-print-insert-1234',
             'https://www.tinkercad.com/things/abc123-insert',
             'https://github.com/fzerorubigd/mosaic-insert/releases',
-            'https://www.boardgamemeta.com/products/wingspan-pocket-organizer-insert-digital-files',
-            'http://gozu.zone/?product=zombicide-first-player-token',
+            'https://www.cgtrader.com/free-3d-print-models/games/board-games/catan-insert',
+            'https://www.nexprint.com/en/models/G1956618',
         ] as $url) {
             $this->assertTrue(LinkSources::isPrintLink($url), $url);
         }
@@ -62,6 +62,13 @@ class LinkSourcesTest extends TestCase
             'https://cults3d.com/en/users/someone/3d-models',
             'https://www.myminifactory.com/users/meepleforge',
             'https://www.shapeways.com/shops/FarOffGames',
+            // Shops selling files or prints.
+            'https://www.shapeways.com/product/ABC123/insert',
+            'https://www.etsy.com/listing/1274263603/player-dashboard',
+            'https://meepleforge.etsy.com/listing/1',
+            'https://www.boardgamemeta.com/products/wingspan-pocket-organizer-insert-digital-files',
+            'http://gozu.zone/?product=zombicide-first-player-token',
+            'https://www.cgtrader.com/3d-print-models/games/board-games/catan-insert',
             'https://www.tinkercad.com/#/dashboard?type=all&collection=projects&id=9jwJYjSdWCx',
             'https://www.youtube.com/watch?v=IYRurPB4WA0',
             'https://youtu.be/KV2AjyowXX4',
