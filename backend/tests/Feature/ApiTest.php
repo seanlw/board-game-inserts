@@ -92,8 +92,8 @@ class ApiTest extends TestCase
         $this->assertSame(2, $games[13]['entryCount']);
         $this->assertSame(['thingiverse', 'printables', 'makerworld', 'cults3d'], $games[13]['sources']);
         $this->assertTrue($games[13]['collection']['own']);
-        $this->assertSame('2026-12-01T10:00:00+00:00', $games[13]['collection']['addedAt']);
-        $this->assertNull($games[555]['collection']['addedAt']);
+        $this->assertSame('2026-12-01T10:00:00+00:00', $games[13]['collection']['modifiedAt']);
+        $this->assertNull($games[555]['collection']['modifiedAt']);
 
         $this->assertSame(0, $games[926]['entryCount']);
         $this->assertSame([['bggId' => 13, 'name' => 'Catan', 'entryCount' => 2]], $games[926]['baseGamesWithInserts']);

@@ -41,8 +41,8 @@ export interface CollectionStatus {
   forTrade: boolean;
   userRating: number | null;
   numPlays: number;
-  /** When the BGG collection entry was added or last changed. */
-  addedAt: string | null;
+  /** When the BGG collection entry was last modified (BGG reports no added date). */
+  modifiedAt: string | null;
 }
 
 export interface CollectionGame extends Game {

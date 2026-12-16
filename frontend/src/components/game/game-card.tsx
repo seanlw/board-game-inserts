@@ -14,7 +14,7 @@ export interface GameCardProps {
   tag?: string | null;
   /** E.g. "Base game has 4 designs" for an expansion without its own. */
   note?: string | null;
-  /** Small muted line such as "Added 3 days ago". */
+  /** Small muted line such as "Modified 3 days ago". */
   footnote?: string | null;
   layout?: 'grid' | 'list';
 }

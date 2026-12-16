@@ -14,7 +14,7 @@ import { SyncProgress } from '@/components/sync-progress';
 
 type Show = 'inserts' | 'all' | 'none';
 type StatusFilter = 'owned' | 'wishlist' | 'prevowned' | 'wanttoplay' | 'all';
-type Sort = 'name' | 'added' | 'inserts';
+type Sort = 'name' | 'modified' | 'inserts';
 type View = 'grid' | 'list';
 
 const statusOptions: Array<{ id: StatusFilter; label: string }> = [
@@ -27,7 +27,7 @@ const statusOptions: Array<{ id: StatusFilter; label: string }> = [
 
 const sortOptions: Array<{ id: Sort; label: string }> = [
   { id: 'name', label: 'Title (A–Z)' },
-  { id: 'added', label: 'Recently added' },
+  { id: 'modified', label: 'Recently modified' },
   { id: 'inserts', label: 'Most designs' },
 ];
 
@@ -65,10 +65,10 @@ function sortGames(games: CollectionGame[], sort: Sort): CollectionGame[] {
 
   const sorted = [...games];
   switch (sort) {
-    case 'added':
+    case 'modified':
       // ISO timestamps sort as text; games without one go last.
       return sorted.sort(
-        (a, b) => (b.collection.addedAt ?? '').localeCompare(a.collection.addedAt ?? '') || byName(a, b),
+        (a, b) => (b.collection.modifiedAt ?? '').localeCompare(a.collection.modifiedAt ?? '') || byName(a, b),
       );
     case 'inserts':
       return sorted.sort(desc((g) => g.entryCount));
@@ -100,7 +100,8 @@ export function CollectionPage() {
   const show = (searchParams.get('show') as Show) || 'inserts';
   const statusFilter = (searchParams.get('status') as StatusFilter) || 'owned';
   // Old links may carry a sort that no longer exists (rank, plays…): fall back to title.
-  const sortParam = searchParams.get('sort');
+  // "added" was renamed to "modified", since BGG only reports the last-modified date.
+  const sortParam = searchParams.get('sort') === 'added' ? 'modified' : searchParams.get('sort');
   const sort: Sort = sortOptions.find((o) => o.id === sortParam)?.id ?? 'name';
   const view = (searchParams.get('view') as View) || 'grid';
 
@@ -368,8 +369,8 @@ export function CollectionPage() {
         <>
           <p className="mb-3 mt-1 text-[13px] font-semibold text-muted-foreground">
             {plural(results.length, 'game')}
-            {sort === 'added' && (
-              <span className="font-medium"> · by when each game was added or last changed in your BGG collection</span>
+            {sort === 'modified' && (
+              <span className="font-medium"> · by when each game was last modified in your BGG collection</span>
             )}
           </p>
           <div className={cn(view === 'grid' ? 'grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4' : 'flex flex-col gap-2.5')}>
@@ -384,7 +385,7 @@ export function CollectionPage() {
                   layout={view}
                   tag={statusFilter === 'owned' ? null : statusTag(game)}
                   note={base ? `Base game has ${plural(base.entryCount, 'design')}` : null}
-                  footnote={sort === 'added' && game.collection.addedAt ? `Added ${timeAgo(game.collection.addedAt)}` : null}
+                  footnote={sort === 'modified' && game.collection.modifiedAt ? `Modified ${timeAgo(game.collection.modifiedAt)}` : null}
                 />
               );
             })}
