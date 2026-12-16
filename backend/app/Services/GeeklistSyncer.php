@@ -56,6 +56,7 @@ class GeeklistSyncer
             $entryRows = array_map(fn ($row) => [
                 ...$row['entry'],
                 'image_urls' => json_encode($row['entry']['image_urls']),
+                'image_ids' => json_encode($row['entry']['image_ids']),
                 'created_at' => $now,
                 'updated_at' => $now,
             ], $parsed);
@@ -64,7 +65,7 @@ class GeeklistSyncer
                 DB::table('geeklist_entries')->upsert(
                     $chunk,
                     ['id'],
-                    ['bgg_id', 'object_name', 'username', 'title', 'designer', 'excerpt', 'body', 'image_urls',
+                    ['bgg_id', 'object_name', 'username', 'title', 'designer', 'excerpt', 'body', 'image_urls', 'image_ids',
                         'thumbs', 'comment_count', 'posted_at', 'edited_at', 'updated_at'],
                 );
             }

@@ -85,6 +85,7 @@ class GeeklistParser
                     'excerpt' => $excerpt,
                     'body' => $body,
                     'image_urls' => array_slice($parsed['images'], 0, 6),
+                    'image_ids' => array_slice($parsed['image_ids'], 0, 6),
                     'thumbs' => (int) Xml::attr($item, 'thumbs'),
                     'comment_count' => $commentCount,
                     'posted_at' => $this->date(Xml::attr($item, 'postdate')),

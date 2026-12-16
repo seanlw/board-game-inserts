@@ -10,7 +10,7 @@ final class BbCode
     private const BARE_URL = '#https?://[^\s\[\]<>"\']+#i';
 
     /**
-     * @return array{links: list<array{url: string, label: ?string}>, images: list<string>, text: string}
+     * @return array{links: list<array{url: string, label: ?string}>, images: list<string>, image_ids: list<int>, text: string}
      */
     public static function parse(string $body): array
     {
@@ -28,8 +28,13 @@ final class BbCode
             return ' ';
         }, $text);
 
-        // BGG gallery images can't be resolved to a URL without another API, so drop them.
-        $text = preg_replace('#\[imageid=[^\]]*\]#i', ' ', $text);
+        // BGG gallery images: the XML API only gives their ids, so keep those for later.
+        $imageIds = [];
+        $text = preg_replace_callback('#\[imageid=(\d+)[^\]]*\]#i', function ($m) use (&$imageIds) {
+            $imageIds[] = (int) $m[1];
+
+            return ' ';
+        }, $text);
 
         // [url=link]label[/url]
         $text = preg_replace_callback('#\[url=([^\]]+)\](.*?)\[/url\]#is', function ($m) use (&$links) {
@@ -75,6 +80,7 @@ final class BbCode
         return [
             'links' => self::uniqueLinks($pageLinks),
             'images' => array_values(array_unique($images)),
+            'image_ids' => array_values(array_unique($imageIds)),
             'text' => self::plain($text),
         ];
     }

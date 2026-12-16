@@ -61,4 +61,12 @@ class BbCodeTest extends TestCase
 
         $this->assertSame(['https://www.printables.com/model/1'], array_column($result['links'], 'url'));
     }
+
+    public function test_gallery_image_ids_are_kept(): void
+    {
+        $result = BbCode::parse("Insert\n[imageid=9705289 large]\n[imageid=9705291]\n[ImageID=9705289 small inline]");
+
+        $this->assertSame([9705289, 9705291], $result['image_ids']);
+        $this->assertSame('Insert', $result['text']);
+    }
 }

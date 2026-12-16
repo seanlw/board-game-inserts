@@ -16,6 +16,7 @@ class GeeklistEntry extends Model
     {
         return [
             'image_urls' => 'array',
+            'image_ids' => 'array',
             'posted_at' => 'datetime',
             'edited_at' => 'datetime',
         ];
