@@ -118,7 +118,7 @@ Environment variables:
 | `CACHE_STORE=database`, `QUEUE_CONNECTION=database` | Keep these; the BGG throttle and the queue live in the database |
 | `BGG_TOKEN` | BoardGameGeek API token |
 | `TRUSTED_PROXIES` | Comma-separated proxies allowed to set `X-Forwarded-For` (default: private network ranges). Make sure your reverse proxy overwrites that header rather than appending a client-supplied one. |
-| `BGG_SYNCS_PER_MINUTE`, `BGG_SYNCS_PER_MINUTE_TOTAL` | Collection syncs one IP (default 10) and everyone (default 60) may start per minute |
+| `BGG_SYNCS_PER_MINUTE`, `BGG_SYNCS_PER_MINUTE_TOTAL` | Collection syncs one client (an IPv4 address or an IPv6 /64) may start per minute, default 10, refused past that; and everyone together, default 60, delayed past that |
 | `BGG_GEEKLIST_TTL_HOURS`, `BGG_COLLECTION_TTL_HOURS`, `BGG_MIN_REQUEST_INTERVAL_MS` | Optional tuning |
 
 An example stack:

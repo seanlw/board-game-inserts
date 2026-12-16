@@ -95,21 +95,39 @@ class BggUserController extends Controller
 
     /**
      * Each sync costs BGG requests made with our token, and looking up any new username
-     * starts one, so syncs are limited per client IP whichever endpoint starts them.
+     * starts one. One client past its limit is refused. Past the global budget, syncs are
+     * delayed rather than refused, so a flood from many IPs slows syncs down for a while
+     * but never locks everyone out.
      */
     private function startSync(BggUser $user): void
     {
-        $perClient = 'bgg-sync:'.request()->ip();
+        $perClient = 'bgg-sync:'.$this->clientKey();
 
-        // A cap across all clients too, so no number of IPs can flood BGG with our token.
-        $blocked = RateLimiter::tooManyAttempts($perClient, (int) config('bgg.syncs_per_minute'))
-            || RateLimiter::tooManyAttempts('bgg-sync:all', (int) config('bgg.syncs_per_minute_total'));
-
-        abort_if($blocked, 429, 'Too many BoardGameGeek lookups. Please wait a minute and try again.');
-
+        abort_if(
+            RateLimiter::tooManyAttempts($perClient, (int) config('bgg.syncs_per_minute')),
+            429,
+            'Too many BoardGameGeek lookups. Please wait a minute and try again.',
+        );
         RateLimiter::hit($perClient);
+
+        $delay = RateLimiter::tooManyAttempts('bgg-sync:all', (int) config('bgg.syncs_per_minute_total'))
+            ? RateLimiter::availableIn('bgg-sync:all')
+            : 0;
         RateLimiter::hit('bgg-sync:all');
-        $user->requestSync();
+
+        $user->requestSync($delay);
+    }
+
+    /** The client's IP; IPv6 grouped by /64, since one connection usually holds a whole /64. */
+    private function clientKey(): string
+    {
+        $ip = (string) request()->ip();
+
+        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
+            return bin2hex(substr((string) inet_pton($ip), 0, 8)).'::/64';
+        }
+
+        return $ip;
     }
 
     private function resolve(string $username): BggUser

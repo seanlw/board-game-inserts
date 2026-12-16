@@ -73,7 +73,8 @@ class BggUser extends Model
         };
     }
 
-    public function requestSync(): void
+    /** Queues a collection sync, optionally held back $delaySeconds. */
+    public function requestSync(int $delaySeconds = 0): void
     {
         $this->forceFill([
             'status' => self::QUEUED,
@@ -81,7 +82,7 @@ class BggUser extends Model
             'sync_requested_at' => now(),
         ])->save();
 
-        SyncCollection::dispatch($this->id);
+        SyncCollection::dispatch($this->id)->delay(now()->addSeconds($delaySeconds));
     }
 
     /** Usernames nobody has looked at for 90 days are removed with their collections. */
