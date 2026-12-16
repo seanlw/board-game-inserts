@@ -1,10 +1,10 @@
-# Keeps the commit-pinned actions in the workflows up to date, all in one weekly PR.
+# Keeps the commit-pinned actions in the workflows up to date, all in one monthly PR.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
       github-actions:
         patterns:
