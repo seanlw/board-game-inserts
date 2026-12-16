@@ -28,6 +28,7 @@ class CollectionItem extends Model
             'preordered' => 'boolean',
             'for_trade' => 'boolean',
             'user_rating' => 'float',
+            'bgg_modified_at' => 'datetime',
         ];
     }
 

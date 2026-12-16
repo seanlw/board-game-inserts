@@ -55,7 +55,7 @@ class CollectionSyncer
                     ], array_keys($chunk)),
                     ['bgg_user_id', 'bgg_id'],
                     ['own', 'prev_owned', 'want_to_play', 'want_to_buy', 'wishlist', 'preordered',
-                        'for_trade', 'user_rating', 'num_plays', 'updated_at'],
+                        'for_trade', 'user_rating', 'num_plays', 'bgg_modified_at', 'updated_at'],
                 );
             }
 

@@ -14,7 +14,7 @@ import { SyncProgress } from '@/components/sync-progress';
 
 type Show = 'inserts' | 'all' | 'none';
 type StatusFilter = 'owned' | 'wishlist' | 'prevowned' | 'wanttoplay' | 'all';
-type Sort = 'name' | 'inserts' | 'rank' | 'rating' | 'myrating' | 'plays';
+type Sort = 'name' | 'added' | 'inserts' | 'rank' | 'rating' | 'myrating' | 'plays';
 type View = 'grid' | 'list';
 
 const statusOptions: Array<{ id: StatusFilter; label: string }> = [
@@ -26,7 +26,8 @@ const statusOptions: Array<{ id: StatusFilter; label: string }> = [
 ];
 
 const sortOptions: Array<{ id: Sort; label: string }> = [
-  { id: 'name', label: 'Name' },
+  { id: 'name', label: 'Title (A–Z)' },
+  { id: 'added', label: 'Recently added' },
   { id: 'inserts', label: 'Most designs' },
   { id: 'rank', label: 'BGG rank' },
   { id: 'rating', label: 'BGG rating' },
@@ -79,6 +80,11 @@ function sortGames(games: CollectionGame[], sort: Sort): CollectionGame[] {
 
   const sorted = [...games];
   switch (sort) {
+    case 'added':
+      // ISO timestamps sort as text; games without one go last.
+      return sorted.sort(
+        (a, b) => (b.collection.addedAt ?? '').localeCompare(a.collection.addedAt ?? '') || byName(a, b),
+      );
     case 'inserts':
       return sorted.sort(desc((g) => g.entryCount));
     case 'rank':
@@ -364,7 +370,7 @@ export function CollectionPage() {
               </SelectContent>
             </Select>
             <Select value={sort} onValueChange={(v) => setParam('sort', v, 'name')}>
-              <SelectTrigger aria-label="Sort by" className="h-10 lg:w-[150px]">
+              <SelectTrigger aria-label="Sort by" className="h-10 lg:w-[170px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -395,7 +401,12 @@ export function CollectionPage() {
         />
       ) : (
         <>
-          <p className="mb-3 mt-1 text-[13px] font-semibold text-muted-foreground">{plural(results.length, 'game')}</p>
+          <p className="mb-3 mt-1 text-[13px] font-semibold text-muted-foreground">
+            {plural(results.length, 'game')}
+            {sort === 'added' && (
+              <span className="font-medium"> · by when each game was added or last changed in your BGG collection</span>
+            )}
+          </p>
           <div className={cn(view === 'grid' ? 'grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4' : 'flex flex-col gap-2.5')}>
             {results.map((game) => {
               const base = game.entryCount === 0 ? game.baseGamesWithInserts[0] : undefined;
@@ -408,6 +419,7 @@ export function CollectionPage() {
                   layout={view}
                   tag={statusFilter === 'owned' ? null : statusTag(game)}
                   note={base ? `Base game has ${plural(base.entryCount, 'design')}` : null}
+                  footnote={sort === 'added' && game.collection.addedAt ? `Added ${timeAgo(game.collection.addedAt)}` : null}
                 />
               );
             })}

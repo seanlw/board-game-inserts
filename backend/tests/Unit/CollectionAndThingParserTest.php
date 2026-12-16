@@ -23,7 +23,10 @@ class CollectionAndThingParserTest extends TestCase
         $this->assertSame(7.09, $catan['game']['rating']);
         $this->assertSame(120, $catan['game']['playing_time']);
 
+        $this->assertSame('2024-05-06 07:08:09', $catan['item']['bgg_modified_at'], 'the latest change of either copy');
+
         $this->assertTrue($items[555]['item']['wishlist']);
+        $this->assertSame('2019-03-04 05:06:07', $items[555]['item']['bgg_modified_at']);
         $this->assertNull($items[555]['game']['rank']);
         $this->assertNull($items[555]['game']['rating']);
     }

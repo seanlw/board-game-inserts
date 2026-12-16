@@ -14,13 +14,13 @@
 <item objecttype="thing" objectid="13" subtype="boardgame" collid="2">
 <name sortindex="1">Catan</name>
 <stats minplayers="3" maxplayers="4" playingtime="120"><rating value="N/A"><average value="7.09"/><ranks><rank type="subtype" value="624"/></ranks></rating></stats>
-<status own="0" prevowned="0" fortrade="1" want="0" wanttoplay="0" wanttobuy="0" wishlist="0" preordered="0" lastmodified="2020-01-01 00:00:00"/>
+<status own="0" prevowned="0" fortrade="1" want="0" wanttoplay="0" wanttobuy="0" wishlist="0" preordered="0" lastmodified="2024-05-06 07:08:09"/>
 <numplays>3</numplays>
 </item>
 <item objecttype="thing" objectid="555" subtype="boardgame" collid="3">
 <name sortindex="1">Wished Game</name>
 <stats minplayers="2" maxplayers="2" playingtime="30"><rating value="N/A"><average value="0"/><ranks><rank type="subtype" value="Not Ranked"/></ranks></rating></stats>
-<status own="0" prevowned="0" fortrade="0" want="0" wanttoplay="0" wanttobuy="0" wishlist="1" wishlistpriority="2" preordered="0" lastmodified="2020-01-01 00:00:00"/>
+<status own="0" prevowned="0" fortrade="0" want="0" wanttoplay="0" wanttobuy="0" wishlist="1" wishlistpriority="2" preordered="0" lastmodified="2019-03-04 05:06:07"/>
 <numplays>0</numplays>
 </item>
 <item objecttype="thing" objectid="777" subtype="boardgame" collid="4">

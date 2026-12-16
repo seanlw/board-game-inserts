@@ -55,6 +55,10 @@ class CollectionSyncTest extends TestCase
         $this->assertEqualsCanonicalizing([13, 555, 926], CollectionItem::where('bgg_user_id', $user->id)->pluck('bgg_id')->all());
         $this->assertSame('boardgameexpansion', Game::find(926)->type);
         $this->assertSame(624, Game::find(13)->rank);
+        $this->assertSame(
+            '2024-05-06 07:08:09',
+            CollectionItem::where('bgg_user_id', $user->id)->where('bgg_id', 13)->first()->bgg_modified_at->format('Y-m-d H:i:s'),
+        );
 
         Queue::assertPushedOn('details', SyncGameDetails::class);
     }

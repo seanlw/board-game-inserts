@@ -82,6 +82,7 @@ class BggUserController extends Controller
                     'forTrade' => $item->for_trade,
                     'userRating' => $item->user_rating,
                     'numPlays' => $item->num_plays,
+                    'addedAt' => $item->bgg_modified_at?->toIso8601String(),
                 ],
                 'entryCount' => $own['entries'] ?? 0,
                 'linkCount' => $own['links'] ?? 0,

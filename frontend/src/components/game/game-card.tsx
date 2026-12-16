@@ -14,10 +14,12 @@ export interface GameCardProps {
   tag?: string | null;
   /** E.g. "Base game has 4 designs" for an expansion without its own. */
   note?: string | null;
+  /** Small muted line such as "Added 3 days ago". */
+  footnote?: string | null;
   layout?: 'grid' | 'list';
 }
 
-export function GameCard({ game, entryCount, sources, tag, note, layout = 'grid' }: GameCardProps) {
+export function GameCard({ game, entryCount, sources, tag, note, footnote, layout = 'grid' }: GameCardProps) {
   const location = useLocation();
   const players = formatPlayers(game);
   const time = formatPlayTime(game.playingTime);
@@ -43,6 +45,7 @@ export function GameCard({ game, entryCount, sources, tag, note, layout = 'grid'
           <p className="mt-0.5 truncate text-[12.5px] text-muted-foreground">
             {[game.yearPublished, players, time].filter(Boolean).join(' · ')}
             {note && <span className="text-violet-ink"> · {note}</span>}
+            {footnote && <span> · {footnote}</span>}
           </p>
           <div className="mt-1.5 hidden sm:block">
             <SourceBadges sources={sources} max={4} />
@@ -95,6 +98,7 @@ export function GameCard({ game, entryCount, sources, tag, note, layout = 'grid'
           </p>
         )}
         {note && <p className="text-[12px] font-bold text-violet-ink">{note}</p>}
+        {footnote && <p className="text-[12px] font-semibold text-muted-foreground">{footnote}</p>}
         <div className="mt-auto pt-1.5">
           <SourceBadges sources={sources} />
         </div>

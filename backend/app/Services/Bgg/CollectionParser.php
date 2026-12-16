@@ -52,10 +52,12 @@ class CollectionParser
                 ...$flags,
                 'user_rating' => Xml::float(Xml::attr($rating, 'value')),
                 'num_plays' => (int) Xml::text($node->numplays),
+                'bgg_modified_at' => $this->timestamp(Xml::attr($node->status, 'lastmodified')),
             ];
 
             if (isset($items[$id])) {
-                // A second copy of the same game: keep every flag that is set on either.
+                // A second copy of the same game: keep every flag that is set on either,
+                // and the latest change (a copy just bought counts as just added).
                 foreach ($item as $key => $value) {
                     $existing = $items[$id]['item'][$key];
                     $items[$id]['item'][$key] = is_bool($value) ? ($existing || $value) : max($existing, $value);
@@ -83,6 +85,12 @@ class CollectionParser
         }
 
         return $items;
+    }
+
+    /** "2024-03-02 18:04:11" as stored by BGG; null when missing or malformed. */
+    private function timestamp(?string $value): ?string
+    {
+        return $value !== null && preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $value) ? $value : null;
     }
 
     private function rank(?\SimpleXMLElement $ranks): ?int

@@ -37,7 +37,13 @@ class ApiTest extends TestCase
         Game::create(['bgg_id' => 555, 'name' => 'No Inserts Game', 'details_synced_at' => now()]);
 
         foreach ([13, 926, 555] as $id) {
-            CollectionItem::insert(['bgg_user_id' => $user->id, 'bgg_id' => $id, 'own' => $id !== 555, 'wishlist' => $id === 555]);
+            CollectionItem::insert([
+                'bgg_user_id' => $user->id,
+                'bgg_id' => $id,
+                'own' => $id !== 555,
+                'wishlist' => $id === 555,
+                'bgg_modified_at' => $id === 13 ? '2026-12-01 10:00:00' : null,
+            ]);
         }
 
         return $user;
@@ -86,6 +92,8 @@ class ApiTest extends TestCase
         $this->assertSame(2, $games[13]['entryCount']);
         $this->assertSame(['thingiverse', 'printables', 'makerworld', 'cults3d'], $games[13]['sources']);
         $this->assertTrue($games[13]['collection']['own']);
+        $this->assertSame('2026-12-01T10:00:00+00:00', $games[13]['collection']['addedAt']);
+        $this->assertNull($games[555]['collection']['addedAt']);
 
         $this->assertSame(0, $games[926]['entryCount']);
         $this->assertSame([['bggId' => 13, 'name' => 'Catan', 'entryCount' => 2]], $games[926]['baseGamesWithInserts']);
