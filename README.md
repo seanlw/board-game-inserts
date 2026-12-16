@@ -173,7 +173,7 @@ volumes:
 build on every push to `main` and on pull requests. Publishing a GitHub release with a tag
 like `v1.0.0` also builds the production image for amd64 and arm64 and publishes it as a
 package on the repository: `ghcr.io/seanlw/board-game-inserts` tagged `1.0.0`, `1.0` and
-`latest`. It needs no secrets; the workflow's own token can write packages. The first
+`latest`. See [RELEASING.md](RELEASING.md) for how releases and their notes are made. It needs no secrets; the workflow's own token can write packages. The first
 package is private: to pull it without logging in, make it public in the package settings.
 
 ## Credits
