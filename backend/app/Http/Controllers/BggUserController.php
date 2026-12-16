@@ -99,13 +99,17 @@ class BggUserController extends Controller
      */
     private function startSync(BggUser $user): void
     {
-        $allowed = RateLimiter::attempt(
-            'bgg-sync:'.request()->ip(),
-            (int) config('bgg.syncs_per_minute'),
-            fn () => $user->requestSync(),
-        );
+        $perClient = 'bgg-sync:'.request()->ip();
 
-        abort_unless($allowed, 429, 'Too many BoardGameGeek lookups. Please wait a minute and try again.');
+        // A cap across all clients too, so no number of IPs can flood BGG with our token.
+        $blocked = RateLimiter::tooManyAttempts($perClient, (int) config('bgg.syncs_per_minute'))
+            || RateLimiter::tooManyAttempts('bgg-sync:all', (int) config('bgg.syncs_per_minute_total'));
+
+        abort_if($blocked, 429, 'Too many BoardGameGeek lookups. Please wait a minute and try again.');
+
+        RateLimiter::hit($perClient);
+        RateLimiter::hit('bgg-sync:all');
+        $user->requestSync();
     }
 
     private function resolve(string $username): BggUser

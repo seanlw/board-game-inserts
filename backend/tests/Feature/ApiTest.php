@@ -146,4 +146,23 @@ class ApiTest extends TestCase
         $this->getJson('/api/users/tester')->assertOk();
         $this->postJson('/api/users/fourth/sync')->assertStatus(429);
     }
+
+    public function test_a_global_cap_applies_whatever_ip_a_client_claims(): void
+    {
+        config(['bgg.syncs_per_minute' => 100, 'bgg.syncs_per_minute_total' => 2]);
+
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.1'])->getJson('/api/users/one')->assertOk();
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.2'])->getJson('/api/users/two')->assertOk();
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.3'])->getJson('/api/users/three')->assertStatus(429);
+    }
+
+    public function test_forwarded_ips_from_public_addresses_are_ignored(): void
+    {
+        config(['bgg.syncs_per_minute' => 1]);
+
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])
+            ->withHeader('X-Forwarded-For', '198.51.100.1')->getJson('/api/users/one')->assertOk();
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])
+            ->withHeader('X-Forwarded-For', '198.51.100.2')->getJson('/api/users/two')->assertStatus(429);
+    }
 }

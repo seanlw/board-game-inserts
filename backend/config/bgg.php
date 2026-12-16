@@ -28,6 +28,9 @@ return [
     // Collection syncs one client IP may start per minute (new lookups and refreshes).
     'syncs_per_minute' => (int) env('BGG_SYNCS_PER_MINUTE', 10),
 
+    // Collection syncs everyone together may start per minute.
+    'syncs_per_minute_total' => (int) env('BGG_SYNCS_PER_MINUTE_TOTAL', 60),
+
     'timeout_seconds' => (int) env('BGG_TIMEOUT_SECONDS', 60),
 
 ];
