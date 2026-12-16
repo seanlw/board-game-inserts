@@ -1,0 +1,5 @@
+# backend/ and frontend/ each have their own .gitignore for their dependencies and
+# build output; this one only covers the repo root.
+.DS_Store
+.env
+.env*.local

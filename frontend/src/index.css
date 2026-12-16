@@ -1,0 +1,222 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+
+    /* Light mode - cool white surfaces, #2675d9 primary */
+    --background: 214 47% 97%;
+    --foreground: 215 50% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 215 50% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 215 50% 12%;
+
+    /* Primary: exactly #2675d9. White text on it is 4.54:1 (passes AA, so keep it exact) */
+    --primary: 213.5 70.2% 50%;
+    --primary-foreground: 0 0% 100%;
+    /* Text-safe primary for links/active states, and its tint */
+    --primary-ink: 213 73% 42%;
+    --primary-soft: 213 77% 95%;
+
+    /* Secondary: neutral soft surface for low-emphasis buttons */
+    --secondary: 214 43% 94%;
+    --secondary-foreground: 215 50% 12%;
+
+    --muted: 214 43% 94%;
+    --muted-foreground: 215 16% 41%;
+    --accent: 213 77% 95%;
+    --accent-foreground: 213 73% 42%;
+
+    --destructive: 4 76% 40%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 214 32% 90%;
+    --input: 214 32% 90%;
+    --ring: 213.5 70.2% 50%;
+    --radius: 0.875rem;
+
+    /* Accents: fill (icon tiles, covers), soft (tag backgrounds), ink (text on soft) */
+    --violet: 252 100% 68%;
+    --violet-soft: 252 100% 96%;
+    --violet-ink: 250 68% 55%;
+    --teal: 187 87% 33%;
+    --teal-soft: 187 63% 92%;
+    --teal-ink: 188 85% 27%;
+    --coral: 14 88% 59%;
+    --coral-soft: 18 100% 96%;
+    --coral-ink: 15 75% 41%;
+    --pink: 331 72% 56%;
+    --pink-soft: 328 82% 95%;
+    --pink-ink: 330 69% 42%;
+
+    --success: 142 76% 36%;
+    --success-soft: 138 48% 93%;
+    --success-ink: 142 72% 26%;
+    --warning: 38 92% 50%;
+    --warning-soft: 41 100% 93%;
+    --warning-ink: 35 92% 31%;
+
+    --shadow-card: 0 1px 2px rgba(15, 27, 45, 0.05), 0 6px 20px rgba(15, 27, 45, 0.06);
+    --shadow-card-hover: 0 2px 4px rgba(15, 27, 45, 0.06), 0 12px 28px rgba(15, 27, 45, 0.1);
+    /* Blue lift for primary buttons: tight and close, not a halo */
+    --shadow-primary: 0 1px 2px rgba(15, 27, 45, 0.08), 0 3px 8px -2px rgba(38, 117, 217, 0.28);
+    --shadow-primary-lg: 0 2px 4px rgba(15, 27, 45, 0.06), 0 10px 24px -8px rgba(38, 117, 217, 0.3);
+
+    /* Chart colors */
+    --chart-1: 213 70% 50%;
+    --chart-2: 252 100% 68%;
+    --chart-3: 187 87% 33%;
+    --chart-4: 14 88% 59%;
+    --chart-5: 331 72% 56%;
+  }
+
+  .dark {
+    /* Native controls (date/time pickers, scrollbars) follow the theme */
+    color-scheme: dark;
+
+    /* Dark mode - deep navy surfaces */
+    --background: 222 52% 8%;
+    --foreground: 216 50% 94%;
+    --card: 220 43% 12%;
+    --card-foreground: 216 50% 94%;
+    --popover: 220 43% 12%;
+    --popover-foreground: 216 50% 94%;
+
+    /* Primary fill stays #2675d9 so white text keeps its contrast */
+    --primary: 213.5 70.2% 50%;
+    --primary-foreground: 0 0% 100%;
+    --primary-ink: 213 85% 73%;
+    --primary-soft: 216 58% 19%;
+
+    --secondary: 222 42% 18%;
+    --secondary-foreground: 216 50% 94%;
+
+    --muted: 222 42% 18%;
+    --muted-foreground: 216 20% 67%;
+    --accent: 216 58% 19%;
+    --accent-foreground: 213 85% 73%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 221 36% 24%;
+    --input: 221 36% 24%;
+    --ring: 213 85% 60%;
+
+    --violet: 252 100% 68%;
+    --violet-soft: 248 44% 21%;
+    --violet-ink: 251 100% 83%;
+    --teal: 187 87% 33%;
+    --teal-soft: 191 67% 13%;
+    --teal-ink: 187 70% 64%;
+    --coral: 14 80% 55%;
+    --coral-soft: 15 51% 15%;
+    --coral-ink: 16 100% 73%;
+    --pink: 331 72% 56%;
+    --pink-soft: 318 47% 16%;
+    --pink-ink: 330 84% 76%;
+
+    --success: 142 71% 45%;
+    --success-soft: 152 50% 12%;
+    --success-ink: 145 60% 63%;
+    --warning: 38 92% 55%;
+    --warning-soft: 41 65% 12%;
+    --warning-ink: 40 85% 67%;
+
+    /* Dark cards rely on a border instead of a drop shadow */
+    --shadow-card: 0 0 0 1px hsl(221 36% 18%);
+    --shadow-card-hover: 0 0 0 1px hsl(221 36% 28%), 0 10px 30px rgba(0, 0, 0, 0.45);
+    --shadow-primary: 0 1px 2px rgba(0, 0, 0, 0.35), 0 3px 10px -3px rgba(38, 117, 217, 0.4);
+    --shadow-primary-lg: 0 2px 4px rgba(0, 0, 0, 0.3), 0 10px 24px -10px rgba(38, 117, 217, 0.35);
+
+    --chart-1: 213 85% 60%;
+    --chart-2: 252 100% 75%;
+    --chart-3: 187 70% 50%;
+    --chart-4: 14 88% 62%;
+    --chart-5: 331 72% 62%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  /* iOS Safari sizes native date/time inputs to their value and ignores width: 100%, so
+     "Oct 12, 2026 at 7:00 PM" can push a phone layout wider than the screen. Dropping the
+     native appearance lets them shrink to their container; iOS still opens its picker on tap.
+     Scoped to iOS (the only engine with -webkit-touch-callout) so desktop pickers keep their icon. */
+  @supports (-webkit-touch-callout: none) {
+    input:is([type="date"], [type="datetime-local"], [type="time"]) {
+      -webkit-appearance: none;
+      appearance: none;
+      min-width: 0;
+    }
+
+    input::-webkit-date-and-time-value {
+      text-align: left;
+    }
+  }
+
+  /* Smooth scrolling */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Focus visible improvements for accessibility */
+  *:focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+
+  /* Custom scrollbar for webkit browsers */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-muted/50;
+    border-radius: 5px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-muted-foreground/30 hover:bg-muted-foreground/50;
+    border-radius: 5px;
+  }
+
+  /* Dark mode scrollbar improvements */
+  .dark ::-webkit-scrollbar-track {
+    @apply bg-card;
+  }
+
+  .dark ::-webkit-scrollbar-thumb {
+    @apply bg-muted-foreground/20 hover:bg-muted-foreground/40;
+  }
+
+  /* Improved text rendering */
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Reduce motion for users who prefer it */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

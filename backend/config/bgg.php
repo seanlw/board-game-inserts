@@ -1,0 +1,30 @@
+<?php
+
+return [
+
+    // Bearer token for the BoardGameGeek XML API (https://boardgamegeek.com/applications).
+    'token' => env('BGG_TOKEN'),
+
+    'base_url' => env('BGG_BASE_URL', 'https://boardgamegeek.com'),
+
+    // The "3D Prints for Board Games" GeekList the insert catalog is built from.
+    'geeklist_id' => (int) env('BGG_GEEKLIST_ID', 186909),
+
+    // Re-read the GeekList once it is older than this.
+    'geeklist_ttl_hours' => (int) env('BGG_GEEKLIST_TTL_HOURS', 24),
+
+    // Fetch a user's collection again once it is older than this.
+    'collection_ttl_hours' => (int) env('BGG_COLLECTION_TTL_HOURS', 6),
+
+    // Game details (players, weight, rank...) are refreshed after this many days.
+    'game_details_ttl_days' => (int) env('BGG_GAME_DETAILS_TTL_DAYS', 30),
+
+    // Minimum gap between two requests to BGG, shared by every worker.
+    'min_request_interval_ms' => (int) env('BGG_MIN_REQUEST_INTERVAL_MS', 2000),
+
+    // The thing endpoint accepts at most this many ids per request.
+    'thing_batch_size' => 20,
+
+    'timeout_seconds' => (int) env('BGG_TIMEOUT_SECONDS', 60),
+
+];

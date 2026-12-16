@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<items termsofuse="https://boardgamegeek.com/xmlapi/termsofuse">
+<item type="boardgameexpansion" id="926">
+<thumbnail>https://cf.geekdo-images.com/ck-small.png</thumbnail>
+<image>https://cf.geekdo-images.com/ck.png</image>
+<name type="primary" sortindex="1" value="Catan: Cities &amp; Knights"/>
+<name type="alternate" sortindex="1" value="Die Siedler von Catan: Städte &amp; Ritter"/>
+<yearpublished value="1998"/>
+<minplayers value="3"/>
+<maxplayers value="4"/>
+<playingtime value="90"/>
+<link type="boardgamecategory" id="1" value="Economic"/>
+<link type="boardgameexpansion" id="13" value="Catan" inbound="true"/>
+<statistics page="1"><ratings><usersrated value="100"/><average value="7.53"/><ranks><rank type="subtype" id="1" name="boardgame" value="Not Ranked"/></ranks><averageweight value="2.7154"/></ratings></statistics>
+</item>
+<item type="boardgame" id="13">
+<name type="primary" sortindex="1" value="Catan"/>
+<yearpublished value="1995"/>
+<minplayers value="3"/>
+<maxplayers value="4"/>
+<playingtime value="120"/>
+<link type="boardgameexpansion" id="926" value="Catan: Cities &amp; Knights"/>
+<statistics page="1"><ratings><average value="7.09"/><ranks><rank type="subtype" value="624"/></ranks><averageweight value="2.28"/></ratings></statistics>
+</item>
+</items>
