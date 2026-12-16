@@ -39,12 +39,39 @@ final class LinkSources
         'cf.geekdo-static.com',
     ];
 
-    /** Shops and pages that get mentioned in posts but aren't designs. */
+    /** Shops, social sites, tools and pages that get mentioned in posts but aren't designs. */
     private const IGNORED_HOSTS = [
-        'amazon.com', 'amazon.co.uk', 'amazon.de', 'amazon.ca', 'amzn.to', 'amzn.com', 'a.co',
-        'ebay.com', 'aliexpress.com', 'microcenter.com', 'buymeacoffee.com', 'ko-fi.com',
-        'kickstarter.com', 'help.prusa3d.com', 'game-icons.net', 'imgur.com', 'bit.ly',
+        'amazon.com', 'amazon.co.uk', 'amazon.de', 'amazon.ca', 'amzn.to', 'amzn.com', 'a.co', 'link.amazon',
+        'ebay.com', 'aliexpress.com', 'microcenter.com', 'hobbylobby.com', '3000toys.com',
+        'buymeacoffee.com', 'ko-fi.com', 'patreon.com', 'kickstarter.com', 'indiegogo.com', 'gamefound.com',
+        'reddit.com', 'discord.gg', 'discord.com', 'facebook.com', 'instagram.com', 'twitter.com', 'x.com',
+        'flickr.com', 'imgur.com', 'ibb.co', 'photos.app.goo.gl', 'bit.ly', 'wikipedia.org',
+        'help.prusa3d.com', 'prusa3d.com', 'openscad.org', 'remove.bg', 'picsvg.com', 'game-icons.net',
     ];
+
+    /**
+     * For the big 3D-print sites, the paths that are one design (or a collection of them),
+     * so profiles, shop fronts, "makes" and help pages are left out. A site not listed
+     * here takes any page but its home page.
+     */
+    private const DESIGN_PATHS = [
+        'thingiverse' => ['#^/thing:\d+#', '#^/[^/]+/collections/[^/]+#'],
+        'printables' => ['#^/([a-z]{2}/)?model/\d+#', '#^/prints/\d+#', '#^/@[^/]+/collections/\d+#'],
+        'makerworld' => ['#^/([a-z]{2}/)?(models|collections)/\d+#'],
+        'cults3d' => ['#^/:\d+#', '#^/[a-z]{2}/(?!users/)[^/]+/[^/]+/[^/]+#'],
+        'thangs' => ['#^/m/\d+#', '#/3d-model/#'],
+        'myminifactory' => ['#^/object/#'],
+        'shapeways' => ['#^/product/#'],
+        'tinkercad' => ['#^/(things|embed)/#'],
+        'youmagine' => ['#^/designs/#'],
+        'cgtrader' => ['#^/(free-)?3d-(print-)?models/#'],
+        'bgg' => ['#/(filepage|file)/#'],
+        // Videos show a design off; they don't hold the files.
+        'youtube' => [],
+    ];
+
+    /** Software that posts mention ("made with"), not designs for the game. */
+    private const TOOL_PATHS = ['#^/prusa3d/#i', '#^/[^/]+/The-Boardgame-Insert-Toolkit#i'];
 
     public static function host(string $url): ?string
     {
@@ -79,8 +106,8 @@ final class LinkSources
     }
 
     /**
-     * Whether a link is worth listing as a printable file. BGG links only count when they
-     * point at uploaded files, not at forum threads, users or the GeekList itself.
+     * Whether a link is worth listing as a printable design: an image, a shop or social
+     * page, a designer's profile, a tool or some site's home page is not.
      */
     public static function isPrintLink(string $url): bool
     {
@@ -95,13 +122,31 @@ final class LinkSources
             }
         }
 
-        if (self::source($url) === 'bgg') {
-            $path = (string) parse_url($url, PHP_URL_PATH);
+        $path = rawurldecode((string) parse_url($url, PHP_URL_PATH)); // thing%3A123 is thing:123
+        $source = self::source($url);
 
-            return (bool) preg_match('#/(filepage|file)/#i', $path);
+        if (isset(self::DESIGN_PATHS[$source])) {
+            return self::matchesAny($path, self::DESIGN_PATHS[$source]);
         }
 
-        return true;
+        if ($source === 'github') {
+            return ! self::matchesAny($path, self::TOOL_PATHS);
+        }
+
+        // A bare home page (secrethitler.com) is the game's or a shop's site, not a design.
+        return trim($path, '/') !== '' || filled(parse_url($url, PHP_URL_QUERY));
+    }
+
+    /** @param  list<string>  $patterns */
+    private static function matchesAny(string $path, array $patterns): bool
+    {
+        foreach ($patterns as $pattern) {
+            if (preg_match($pattern, $path)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** A key for spotting the same link written two ways (http/https, www, trailing slash). */

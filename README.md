@@ -22,7 +22,10 @@ The backend lives in `backend/` (API only, under `/api`), the frontend in `front
    once a day (`BGG_GEEKLIST_TTL_HOURS`). Each GeekList entry names the BGG game it is
    for, so entries are matched to games by BGG id. Links are pulled out of the entry and its
    comments and sorted by site (Thingiverse, Printables, MakerWorld, Cults3D…). Image links
-   become preview pictures, and shopping links (Amazon and the like) are dropped.
+   become preview pictures. Only links to a design are kept: on the big print sites that
+   means a design or collection page (not a designer's profile, a "make" or a search), and
+   shops, social sites, videos, tools like PrusaSlicer and bare home pages (the game's
+   own site) are dropped. The rules are in `LinkSources`.
    Most entries show their insert photos from BGG's own gallery (`[imageid=N]`), which
    the XML API gives only as ids. After each import, a background job reads the list's
    pages from BGG's web API (`api.geekdo.com`, the JSON the website uses; about 210
