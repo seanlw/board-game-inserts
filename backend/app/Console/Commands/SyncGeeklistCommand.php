@@ -7,6 +7,7 @@ use App\Models\SyncState;
 use App\Services\Bgg\BggQueuedException;
 use App\Services\GeeklistSyncer;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Log;
 
 class SyncGeeklistCommand extends Command
 {
@@ -31,8 +32,10 @@ class SyncGeeklistCommand extends Command
         }
 
         if ($file = $this->option('file')) {
+            Log::info("GeekList import started from {$file}");
             $stats = $syncer->import(file_get_contents($file));
             $state->update(['status' => 'idle', 'error' => null, 'meta' => $stats, 'finished_at' => now()]);
+            Log::info('GeekList import finished', $stats);
             $this->printStats($stats);
 
             return self::SUCCESS;
@@ -41,15 +44,18 @@ class SyncGeeklistCommand extends Command
         if (! $this->option('now')) {
             SyncGeeklist::dispatch();
             $state->update(['status' => 'syncing', 'started_at' => now()]);
+            Log::info('GeekList sync queued');
             $this->info('GeekList sync queued.');
 
             return self::SUCCESS;
         }
 
+        Log::info('GeekList sync started (--now)');
         for ($attempt = 1; $attempt <= 20; $attempt++) {
             try {
                 $stats = $syncer->sync();
                 $state->update(['status' => 'idle', 'error' => null, 'meta' => $stats, 'finished_at' => now()]);
+                Log::info('GeekList sync finished', $stats);
                 $this->printStats($stats);
 
                 return self::SUCCESS;
@@ -59,6 +65,7 @@ class SyncGeeklistCommand extends Command
             }
         }
 
+        Log::error('GeekList sync failed: BGG did not send the GeekList in time');
         $this->error('BGG did not send the GeekList in time. Try again later.');
 
         return self::FAILURE;

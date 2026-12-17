@@ -29,6 +29,10 @@ COPY docker/apache-compression.conf /etc/apache2/conf-enabled/compression.conf
 RUN echo "ServerName localhost" > /etc/apache2/conf-enabled/servername.conf
 
 ENV COMPOSER_ALLOW_SUPERUSER=1
+# Laravel logs to stderr in both dev and prod so they show up in `docker logs`. Not
+# stdout: under mod_php, php://stdout is the HTTP response body. A real environment
+# variable wins over backend/.env, so set LOG_CHANNEL on the container to change it.
+ENV LOG_CHANNEL=stderr
 WORKDIR /var/www/html
 
 # ---------------------------------------------------------------------------
@@ -82,8 +86,6 @@ FROM php-base AS runner
 
 ENV APP_ENV=production
 ENV APP_DEBUG=false
-# stderr so application errors show up in `docker logs`.
-ENV LOG_CHANNEL=stderr
 
 COPY backend/ .
 COPY --from=composer-deps /var/www/html/vendor ./vendor
