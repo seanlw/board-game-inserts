@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, ExternalLink, LayoutGrid, List, Loader2, RefreshCw, Search, SearchX } from 'lucide-react';
 import { ApiError, apiGet, apiPost } from '@/lib/api';
 import { editionLabel, withEdition } from '@/lib/edition';
 import type { CollectionGame, UserStatus } from '@/lib/types';
 import { addRecentUser } from '@/lib/recent-users';
-import { cn, compareTitles, formatNumber, getBggUserUrl, plural, timeAgo } from '@/lib/utils';
+import { cn, compareTitles, getBggUserUrl, plural, timeAgo } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ChipGroup } from '@/components/ui/chip-group';
@@ -76,16 +76,6 @@ function sortGames(games: CollectionGame[], sort: Sort): CollectionGame[] {
     default:
       return sorted.sort(byName);
   }
-}
-
-function StatTile({ label, value, children }: { label: string; value: string; children?: ReactNode }) {
-  return (
-    <div className="rounded-xl bg-card p-4 shadow-card">
-      <p className="text-[12px] font-bold uppercase tracking-wider text-muted-foreground">{label}</p>
-      <p className="mt-1 text-2xl font-extrabold tracking-tight tabular-nums">{value}</p>
-      {children}
-    </div>
-  );
 }
 
 export function CollectionPage() {
@@ -195,9 +185,6 @@ export function CollectionPage() {
   }, [inStatus, show, q, sort]);
 
   const withInserts = inStatus.filter((g) => g.entryCount > 0);
-  const designCount = withInserts.reduce((sum, g) => sum + g.entryCount, 0);
-  const siteCount = new Set(withInserts.flatMap((g) => g.sources)).size;
-  const coverage = inStatus.length ? Math.round((withInserts.length / inStatus.length) * 100) : 0;
   const displayName = status?.username ?? username;
 
   // --- First load / first sync / hard failure ---
@@ -257,17 +244,6 @@ export function CollectionPage() {
           </p>
         </div>
       )}
-
-      {/* Summary */}
-      <section aria-label="Summary" className="mt-6 grid gap-3 sm:grid-cols-3">
-        <StatTile label="Games with inserts" value={games ? `${withInserts.length} of ${inStatus.length}` : '…'}>
-          <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-muted">
-            <div className="h-full rounded-full bg-success transition-all" style={{ width: `${coverage}%` }} />
-          </div>
-        </StatTile>
-        <StatTile label="Designs to print" value={games ? formatNumber(designCount) : '…'} />
-        <StatTile label="From" value={games ? plural(siteCount, 'site') : '…'} />
-      </section>
 
       {detailsPending > 0 && (
         <p className="mt-3 flex items-center gap-2 text-[13px] font-semibold text-muted-foreground" role="status">
