@@ -20,5 +20,10 @@ php artisan route:cache
 php artisan event:cache
 chown -R www-data:www-data bootstrap/cache
 
+# Refresh the insert catalog on every start. It is queued, so startup doesn't wait for BGG,
+# and a failure here (e.g. a sync already queued) never stops the container from starting.
+runuser -u www-data -- php artisan inserts:sync-geeklist \
+  || echo "WARNING: could not queue a GeekList sync; the scheduler will retry." >&2
+
 echo "Starting: $*"
 exec "$@"

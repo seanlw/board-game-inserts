@@ -18,8 +18,8 @@ The backend lives in `backend/` (API only, under `/api`), the frontend in `front
 
 ## How it works
 
-1. **The insert catalog.** The scheduler checks every 10 minutes and re-reads the GeekList
-   once a day (`BGG_GEEKLIST_TTL_HOURS`). Each GeekList entry names the BGG game it is
+1. **The insert catalog.** The GeekList is re-read every time the container starts, and
+   after that once a day (`BGG_GEEKLIST_TTL_HOURS`; the scheduler checks every 10 minutes). Each GeekList entry names the BGG game it is
    for, so entries are matched to games by BGG id. Links are pulled out of the entry and its
    comments and sorted by site (Thingiverse, Printables, MakerWorld, Cults3D…). Image links
    become preview pictures. Only links to a design are kept: on the big print sites that
@@ -71,8 +71,8 @@ Everything runs in Docker; no local PHP, Composer or Node is needed.
 | Postgres | localhost:5433 (user `insertsuser`, password `insertspass`) |
 
 The ports differ from Board Game Events (5173/5432), so both can run at once. The first
-boot installs Composer and npm dependencies and runs migrations. Within 10 minutes the
-scheduler imports the GeekList; to do it right away:
+boot installs Composer and npm dependencies and runs migrations. Every start queues a
+GeekList import, which the background worker runs; to run one in the foreground and wait:
 
 ```bash
 docker compose exec -u www-data app php artisan inserts:sync-geeklist --now
@@ -121,7 +121,8 @@ docker build --target runner -t boardgame-inserts .
 ```
 
 One container serves the API and the built SPA on port 80 and runs the queue workers and
-the scheduler. On start it runs migrations and caches config and routes.
+the scheduler. On start it runs migrations, caches config and routes, and queues a
+GeekList import.
 
 Environment variables:
 
