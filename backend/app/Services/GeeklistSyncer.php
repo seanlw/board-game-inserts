@@ -110,16 +110,18 @@ class GeeklistSyncer
 
         Log::debug('GeekList: catalog updated', $counts);
 
-        if (config('bgg.sync_photos')) {
-            SyncGeeklistPhotos::dispatch();
-            Log::debug('GeekList: queued the photo sync');
-        }
-
+        // Game details go first: both share the `background` queue, and the photo sync walks
+        // every page of the list, which would leave new games without pictures for minutes.
         $stale = SyncGameDetails::dispatchForStale(
             array_values(array_unique(array_column(array_column($parsed, 'entry'), 'bgg_id'))),
             'background',
         );
         Log::debug("GeekList: queued game details for {$stale} games");
+
+        if (config('bgg.sync_photos')) {
+            SyncGeeklistPhotos::dispatch();
+            Log::debug('GeekList: queued the photo sync');
+        }
 
         return [
             'entries' => count($parsed),
